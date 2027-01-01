@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>AI 对账小考 · Phoenix Tests AI</title>
+<style>
+:root{--bg:#09121e;--panel:#101f2f;--line:#2a3b4c;--muted:#bac7d1;--ink:#fcf2e1;--gold:#f3b77f;--green:#92e0c4;--red:#ffa68c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main,header,footer{width:min(1056px,91%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:23px 0;border-bottom:1px solid var(--line)}
+small,.k{color:var(--gold);font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.14em}strong{font-weight:600}
+.brand{color:var(--ink);font:30px Georgia,serif;letter-spacing:-.05em}header .row{gap:22px}header small{color:var(--muted)}
+p{margin:.45em 0;color:var(--muted)}h1{font-size:clamp(31px,4vw,50px);line-height:1.25;letter-spacing:-.04em;margin:0 0 14px}h2{font-size:21px;margin:0}a{color:var(--gold);text-underline-offset:.28em}button,input,textarea{font:inherit}
+button{cursor:pointer;line-height:1.4;min-height:44px;padding:11px 17px;border:1px solid #45576d;color:var(--ink);background:transparent;border-radius:8px;font-weight:600}
+button:hover{background:#20384c}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.hero{margin:38px 0 26px}.hero p{max-width:760px}.hero b{color:var(--ink)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}nav button{text-align:left;display:flex;align-items:center;gap:12px}
+nav button span{font:19px Georgia,serif;opacity:.85}nav [aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#2a2524}
+.panels{display:grid;grid-template-columns:1.48fr 1fr;gap:16px;margin:16px 0 24px}
+article,aside{border:1px solid var(--line);background:var(--panel);border-radius:13px;padding:24px;min-width:0}
+table{border-collapse:collapse;width:100%;margin-top:15px;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:10px 5px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-size:13px;font-weight:500}td:nth-child(3),th:nth-child(3),td:last-child,th:last-child{text-align:right}
+td:first-child{font:15px ui-monospace,monospace}tr.new{color:var(--gold);background:#292622}tr.off{color:#a3b0bd}tr.off td:nth-child(3){text-decoration:line-through}
+.s{font-size:14px;color:var(--muted)}article .s{margin-top:14px}
+.primary{background:var(--gold);color:#211909;border-color:transparent}.primary:hover{background:#ffd19f}aside form{margin-top:25px;border-top:1px solid var(--line);padding-top:17px}
+.formrow{display:flex;gap:8px;margin-top:9px}input,textarea{border:1px solid #536479;color:var(--ink);border-radius:8px;background:var(--bg);width:100%;min-width:0;padding:8px 12px}textarea{margin:9px 0;min-height:235px;font-size:14px}.formrow button{white-space:nowrap}#msg{color:var(--muted);font-size:14px;min-height:25px}#note,#result{font-size:15px;overflow-wrap:anywhere}
+details{border-top:1px solid var(--line);padding:16px 0}summary{cursor:pointer;font-weight:600;color:var(--ink)}#chart svg{width:100%;height:auto}footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-bottom:25px;padding:20px 0}footer a{margin-right:12px}
+[hidden]{display:none!important}
+@media(max-width:740px){header{padding:15px 0}header .row{gap:10px}.brand{font-size:26px}header small{font-size:10px}.hero{margin:26px 0 20px}.panels{grid-template-columns:1fr;gap:10px}.panels>*{padding:17px}nav{gap:6px}nav button{padding:8px 3px;display:block;text-align:center;font-size:14px}nav button span{display:block;font-size:15px}td,th{padding:9px 1px;font-size:14px}aside form{margin-top:16px}.k{font-size:11px}}
+</style>
+<script src="./check.js" defer></script><script src="./report.js" defer></script><script src="./app.js" defer></script>
+</head>
+<body>
+<header><div class="row"><span class="brand">Phoenix</span><small>AI FIELD NOTES</small></div><small>01 / 订单核对</small></header>
+<main>
+<section class="hero"><h1>给 AI 的对账脚本加一道考题</h1>
+<p>一张订单表，三次测试。<b>只算成交，相同订单号只计一次。</b><br>把三组模拟订单分别交给同一个脚本或 AI，看看它会不会把同一客户的第二次购买也删掉。</p></section>
+<nav aria-label="选择测试"><button type="button" aria-pressed="true"><span>01</span>原始数据</button><button type="button" aria-pressed="false"><span>02</span>复制一行</button><button type="button" aria-pressed="false"><span>03</span>只改订单号</button></nav>
+<div class="panels">
+<article><div class="row"><h2 id="title">原始数据</h2><span id="rows" class="k"></span></div>
+<table aria-labelledby="title"><thead><tr><th scope="col">订单号</th><th scope="col">客户</th><th scope="col">金额（元）</th><th scope="col">状态</th></tr></thead><tbody id="tbody"></tbody></table>
+<p id="note"></p></article>
+<aside><div class="row"><h2>测一测你的工具</h2><span class="k" id="score" aria-live="polite"></span></div>
+<p class="s">每次开新对话，复制的问题里没有答案。也可以将 CSV 交给同一段脚本。</p>
+<div class="row"><button type="button" class="primary" id="copy">复制题目与数据</button><button type="button" id="csv">下载 CSV</button></div>
+<div id="msg" role="status"></div><textarea id="manual" aria-label="手动复制题目" hidden readonly></textarea>
+<form id="answer"><label for="amount">工具给出的合计（元）</label>
+<div class="formrow"><input type="text" inputmode="decimal" autocomplete="off" id="amount" placeholder="输入结果" required><button type="submit">核对</button></div></form><p id="result" role="status"></p>
+</aside></div>
+<details><summary>看答案与三种算法的对照结果</summary>
+<div id="chart"></div><p>直接求和会重复计入 A102。按客户和金额去重，又会把 A105 这笔真实的新订单误删。这里的判断依据是订单号。通过三道题只代表通过这组样例，不能证明其他情况也正确。</p>
+<p>下一步可以试试同一个订单号先成交、后退款。此时要补充时间顺序和退款规则，不能沿用这里的去重逻辑。</p>
+<button id="export" type="button">保存结果图（SVG）</button></details>
+<details><summary>实验的边界</summary><p>所有订单均为模拟数据，金额以分为单位计算。相同订单号的各字段完全一致。页面仅在本地比较数字，不调用模型，也不上传你的输入。填写金额通过后，还要人工核对订单号与计算过程。</p></details>
+</main>
+<footer><div><a href="https://x.com/addyosmani/status/2138534760326774900">灵感来源</a><a href="https://x.com/RararayAOI/status/2139010351270359497">首期图文</a></div><span>Phoenix Tests AI　/　合成测试数据</span></footer>
+</body></html>
